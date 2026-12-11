@@ -33,7 +33,7 @@ function invalidate(){
   if($('advice')){$('advice').hidden=true;$('advice').textContent='';$('advice').className='advice';}
 }
 
-function plot(canvas,values,lo,hi,axis){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,L=26,R=w-13,T=10,B=h-24;c.fillStyle='#13293d';c.fillRect(0,0,w,h);c.strokeStyle='#39546a';c.fillStyle='#a9c5d5';c.font='12px system-ui';for(let i=0;i<=4;i++){let x=L+(R-L)*i/4;c.beginPath();c.moveTo(x,T);c.lineTo(x,B);c.stroke();c.fillText(axis(i/4),Math.min(x-6,w-43),h-6)}for(let i=0;i<=4;i++){let y=T+(B-T)*i/4;c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke()}c.strokeStyle='#38bdf8';c.lineWidth=2;c.beginPath();values.forEach((v,i)=>{let x=L+(R-L)*i/Math.max(1,values.length-1),y=B-(B-T)*Math.max(0,Math.min(1,(v-lo)/(hi-lo)));i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();}
+function plot(canvas,values,lo,hi,axis){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,L=26,R=w-13,T=10,B=h-24;c.fillStyle='#1f1714';c.fillRect(0,0,w,h);c.strokeStyle='#5c4338';c.fillStyle='#f3d5c0';c.font='12px system-ui';for(let i=0;i<=4;i++){let x=L+(R-L)*i/4;c.beginPath();c.moveTo(x,T);c.lineTo(x,B);c.stroke();c.fillText(axis(i/4),Math.min(x-6,w-43),h-6)}for(let i=0;i<=4;i++){let y=T+(B-T)*i/4;c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke()}c.strokeStyle='#fb923c';c.lineWidth=2;c.beginPath();values.forEach((v,i)=>{let x=L+(R-L)*i/Math.max(1,values.length-1),y=B-(B-T)*Math.max(0,Math.min(1,(v-lo)/(hi-lo)));i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();}
 const bands=[0,200,400,700,1100,1800,3000,5000,8000];
 function frame(){const t=new Float32Array(analyser.fftSize), f=new Float32Array(analyser.frequencyBinCount);analyser.getFloatTimeDomainData(t);analyser.getFloatFrequencyData(f);const hz=ctx.sampleRate/analyser.fftSize;const energy=Array(8).fill(0);let peak=0,best=-Infinity;for(let i=1;i<f.length&&i*hz<8000;i++){const x=i*hz;const d=Number.isFinite(f[i])?f[i]:-160;if(x>=80&&d>best){best=d;peak=x}const b=bands.findIndex((limit,j)=>j>0&&x<limit)-1;if(b>=0)energy[b]+=10**(d/10)}const sum=energy.reduce((a,b)=>a+b,0);const ms=t.reduce((a,b)=>a+b*b,0)/t.length;return {t,f,hz,peak:best>-100?peak:0,ms,energy:energy.map(x=>sum?x/sum:0)};}
 function metrics(q){$('freq').textContent=Math.round(q.peak)+' Hz';$('rms').textContent=q.db.toFixed(1)+' dBFS';}
@@ -52,4 +52,18 @@ $('predict').onclick=()=>run('diagStatus',async()=>{if(!model)throw Error('Entra
 function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('export').onclick=()=>download('signatures.json',JSON.stringify(data,null,2),'application/json');$('import').onchange=()=>run('modelStatus',async()=>{const f=$('import').files[0];if(!f)return;const d=checked(JSON.parse(await f.text()));if(!confirm('Remplacer les données locales ?'))return;data=d;save();refresh();invalidate();$('import').value='';});$('reset').onclick=()=>{if(confirm('Effacer les exemples locaux ?')){data={train:[],test:[]};save();refresh();invalidate()}};
 $('csv').onclick=()=>download('diagnostics.csv','date_utc;etat;frequence_Hz;niveau_dBFS;k;distance\n'+history.map(x=>[x.time,x.label,x.peak,x.db,x.k,x.d].join(';')).join('\n'),'text/csv;charset=utf-8');
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section.panel').forEach(x=>x.hidden=x.id!==b.dataset.tab)});window.addEventListener('pagehide',stop);refresh();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.warn);
+
+/* Menu déroulant et navigation */
+const nav=$('mainNav'), toggle=$('menuToggle'), tabLabel=$('activeTabLabel');
+function closeMenu(){nav.hidden=true;toggle.setAttribute('aria-expanded','false');}
+toggle.onclick=()=>{const open=nav.hidden;nav.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};
+document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#mainNav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('section.panel').forEach(x=>x.hidden=x.id!==b.dataset.tab);
+  if(tabLabel)tabLabel.textContent=b.textContent;
+  closeMenu();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+document.addEventListener('click',e=>{if(!nav.hidden&&!nav.contains(e.target)&&!toggle.contains(e.target))closeMenu();});
+
+window.addEventListener('pagehide',stop);refresh();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.warn);
