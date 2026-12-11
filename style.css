@@ -1,3 +1,11 @@
+/* ==========================================================================
+   SoundGuard — Feuille de style principale
+   MODIF : passage de la palette bleu/turquoise initiale à un thème orangé
+   chaleureux, ajout du menu déroulant hamburger, des cartes, des bandeaux
+   d'alerte et des styles du tutoriel (onglet Conseils d'utilisation).
+   ========================================================================== */
+
+/* MODIF : variables de couleur personnalisées pour le thème orangé */
 :root {
   color-scheme: light;
   --ink: #2b1d17;
@@ -21,7 +29,9 @@ body {
   font: 16px/1.5 system-ui, -apple-system, sans-serif;
 }
 
-/* En-tête et menu hamburger */
+/* ==========================================================================
+   En-tête fixe et menu déroulant à 3 traits (AJOUT par rapport à l'initial)
+   ========================================================================== */
 header {
   position: sticky;
   top: 0;
@@ -68,6 +78,7 @@ header p {
   margin: 2px 0 0;
 }
 
+/* AJOUT : conteneur de la pastille d'onglet actif et du bouton hamburger */
 .menu-wrap {
   display: flex;
   align-items: center;
@@ -102,6 +113,7 @@ header p {
   background: var(--primary-hover);
 }
 
+/* AJOUT : icône 3 traits (hamburger) */
 .burger {
   display: inline-flex;
   flex-direction: column;
@@ -117,6 +129,7 @@ header p {
   border-radius: 2px;
 }
 
+/* AJOUT : panneau déroulant des 4 onglets */
 .dropdown-menu {
   max-width: 920px;
   margin: 0 auto;
@@ -147,7 +160,9 @@ header p {
   color: #ffffff;
 }
 
-/* Contenu principal */
+/* ==========================================================================
+   Mise en page principale et cartes (MODIF par rapport au bloc unique initial)
+   ========================================================================== */
 main {
   max-width: 920px;
   margin: auto;
@@ -202,6 +217,9 @@ footer {
   font-size: 12.5px;
 }
 
+/* ==========================================================================
+   Boutons, champs de formulaire, graphiques et tableaux
+   ========================================================================== */
 button,
 .file {
   border: 1px solid #d9bca6;
@@ -273,6 +291,7 @@ button:disabled {
   margin: 0 0 8px;
 }
 
+/* MODIF : fond sombre chaud assorti aux courbes orangées dans app.js */
 canvas {
   width: 100%;
   height: auto;
@@ -365,7 +384,9 @@ th:first-child {
   background: linear-gradient(90deg, #ea580c, #f59e0b);
 }
 
-/* Bandeaux d'alerte et conseil */
+/* ==========================================================================
+   AJOUT : bandeaux d'alerte visuelle et conseils de vérification
+   ========================================================================== */
 .advice {
   margin: 12px 0;
   padding: 13px 15px;
@@ -404,7 +425,9 @@ th:first-child {
   color: #7f1d1d;
 }
 
-/* Tutoriel (onglet Conseils d'utilisation) */
+/* ==========================================================================
+   AJOUT : cartes d'étapes du tutoriel (onglet 4. Conseils d'utilisation)
+   ========================================================================== */
 .step-list {
   display: grid;
   gap: 12px;
@@ -448,6 +471,9 @@ th:first-child {
   font-size: 13px;
 }
 
+/* ==========================================================================
+   Historique, messages d'état, pied de page et responsive mobile
+   ========================================================================== */
 footer {
   margin-top: 18px;
   padding: 0 4px;
@@ -480,28 +506,35 @@ footer {
   .header-inner {
     padding: 12px;
   }
+
   .current-tab,
   .menu-text {
     display: none;
   }
+
   main {
     padding: 12px 10px 22px;
   }
+
   .card,
   .panel-head,
   .step-card {
     padding: 14px;
   }
+
   .plots,
   .form-grid {
     grid-template-columns: 1fr;
   }
+
   .stats strong {
     font-size: 19px;
   }
+
   .actions button {
     flex: 1;
   }
+
   h2 {
     font-size: 19px;
   }
