@@ -1,6 +1,6 @@
 # SoundGuard (`smart-diagnostic-app`)
 
-Projet scolaire de création d'une application web progressive (PWA) de surveillance acoustique embarquée — **Initiation à l'IA · UPEC — BUT Mesures Physiques (MAE, 3ᵉ année)**.
+Projet scolaire de création d'une application web progressive (PWA) de surveillance acoustique embarquée - **Initiation à l'IA - UPEC - BUT Mesures Physiques (MAE, 3ᵉ année)**.
 
 - **Application en ligne (HTTPS) :** https://gabstadnyk.github.io/smart-diagnostic-app/
 - **Banc sonore expérimental :** https://gabstadnyk.github.io/smart-diagnostic-app/source_sonore.html
