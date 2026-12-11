@@ -1,32 +1,65 @@
-// Réseau d'abord sans cache HTTP périmé pour récupérer immédiatement les mises à jour.
-const CACHE = 'soundguard-v3';
-const FILES = ['./', './index.html', './style.css?v=3', './model.js', './app.js?v=3', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// Service worker SoundGuard : stratégie réseau d'abord sans cache HTTP périmé
+// afin de récupérer immédiatement les mises à jour sur mobile et PC.
 
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())
+const CACHE = 'soundguard-v3';
+const FILES = [
+  './',
+  './index.html',
+  './style.css?v=3',
+  './model.js',
+  './app.js?v=3',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+// Installation : mise en cache des ressources essentielles et activation immédiate
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(FILES))
+      .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(
+// Activation : suppression automatique de tous les anciens caches
+self.addEventListener('activate', event => {
+  event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(
+        keys.filter(key => key !== CACHE).map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(e.request, { cache: 'no-cache' })
-      .then(r => {
-        if (r.ok) {
-          const copy = r.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+// Interception des requêtes GET sur la même origine : réseau d'abord, repli sur le cache
+self.addEventListener('fetch', event => {
+  if (
+    event.request.method !== 'GET' ||
+    new URL(event.request.url).origin !== self.location.origin
+  ) {
+    return;
+  }
+
+  event.respondWith(
+    fetch(event.request, { cache: 'no-cache' })
+      .then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE)
+            .then(cache => cache.put(event.request, copy))
+            .catch(() => {});
         }
-        return r;
+        return response;
       })
-      .catch(async () => (await caches.match(e.request)) || (e.request.mode === 'navigate' ? await caches.match('./index.html') : Response.error()) || Response.error())
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return (await caches.match('./index.html')) || Response.error();
+        }
+        return Response.error();
+      })
   );
 });
