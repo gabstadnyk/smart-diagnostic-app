@@ -1,6 +1,10 @@
-// À compléter avec une IA générative, selon les étapes du sujet.
-// v = [niveau normalisé, fréquence dominante normalisée, 8 fractions d'énergie].
-function distance(a,b){
+// Modèle k-NN local pour SoundGuard.
+// Signature v = [niveau normalisé, fréquence dominante normalisée, 8 fractions d'énergie].
+
+/**
+ * Calcule la distance euclidienne entre deux vecteurs de 10 composantes.
+ */
+function distance(a, b) {
   let sum = 0;
   for (let i = 0; i < 10; i++) {
     const diff = a[i] - b[i];
@@ -9,12 +13,18 @@ function distance(a,b){
   return Math.sqrt(sum);
 }
 
-function classify(samples,v,k,maxDistance){
+/**
+ * Classe une signature v parmi les exemples étiquetés (0, 1 ou 2) par vote k-NN.
+ * Retourne { label, votes: [n0, n1, n2], d } avec label = -1 en cas de rejet.
+ */
+function classify(samples, v, k, maxDistance) {
   if (!Array.isArray(samples) || samples.length < k) {
-    throw new Error(`Nombre d'exemples insuffisant (${samples ? samples.length : 0} disponible(s), ${k} requis).`);
+    throw new Error(
+      `Nombre d'exemples insuffisant (${samples ? samples.length : 0} disponible(s), ${k} requis).`
+    );
   }
 
-  // Création d'un nouveau tableau pour ne pas modifier l'original (samples)
+  // Copie et tri par distance croissante sans modifier le tableau initial samples
   const neighbors = samples
     .map(sample => ({
       dist: distance(sample.v, v),
@@ -23,6 +33,7 @@ function classify(samples,v,k,maxDistance){
     .sort((x, y) => x.dist - y.dist)
     .slice(0, k);
 
+  // Comptage des votes des k plus proches voisins
   const votes = [0, 0, 0];
   for (let i = 0; i < neighbors.length; i++) {
     const cls = neighbors[i].label;
@@ -31,10 +42,10 @@ function classify(samples,v,k,maxDistance){
     }
   }
 
-  // La plus petite distance est celle du premier élément après tri croissant
+  // Distance au voisin le plus proche
   const d = neighbors[0].dist;
 
-  // Vérification de la majorité stricte (> k / 2)
+  // Règle de majorité stricte (> k / 2)
   let label = -1;
   const threshold = k / 2;
   for (let c = 0; c < 3; c++) {
@@ -44,7 +55,7 @@ function classify(samples,v,k,maxDistance){
     }
   }
 
-  // Rejet si le voisin le plus proche est trop éloigné
+  // Rejet si le voisin le plus proche dépasse le seuil maximal autorisé
   if (d > maxDistance) {
     label = -1;
   }
